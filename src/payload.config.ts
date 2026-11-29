@@ -12,6 +12,7 @@ import { Users } from './collections/Users'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const figmaEnvironmentId = process.env.FIGMA_EID ?? 'external-build'
 
 export default buildFigmaConfig({
   admin: {
@@ -42,5 +43,7 @@ export default buildFigmaConfig({
     defaultLocale: 'en',
   },
   plugins: [mcpPlugin({})],
-  figma: {},
+  figma: {
+    environmentId: figmaEnvironmentId,
+  },
 })
