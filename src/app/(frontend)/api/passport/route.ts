@@ -4,7 +4,18 @@ import { getPayloadClient } from '@/lib/payload'
 const privateHeaders = { 'Cache-Control': 'private, no-store' }
 const validOrigin = (request: Request) => {
   const origin = request.headers.get('origin')
-  return !origin || [process.env.NEXT_PUBLIC_SITE_URL, process.env.FIGMA_PUBLIC_URL, new URL(request.url).origin].includes(origin)
+  if (!origin) return true
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
+  const proto = request.headers.get('x-forwarded-proto') || 'https'
+  const allowed = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.FIGMA_PUBLIC_URL,
+    new URL(request.url).origin,
+    host ? `${proto}://${host}` : undefined,
+    host ? `https://${host}` : undefined,
+    host ? `http://${host}` : undefined,
+  ].filter(Boolean)
+  return allowed.includes(origin)
 }
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: privateHeaders })
 const text = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : ''
