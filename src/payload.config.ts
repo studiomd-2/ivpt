@@ -1,5 +1,5 @@
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildFigmaConfig } from '@payloadcms/figma'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
@@ -12,9 +12,9 @@ import { Users } from './collections/Users'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const figmaEnvironmentId = process.env.FIGMA_EID ?? 'external-build'
 
-export default buildConfig({
-  secret: process.env.PAYLOAD_SECRET || 'ivpt-build-secret-change-in-prod',
+export default buildFigmaConfig({
   admin: {
     user: Admins.slug,
     constrainWidth: true,
@@ -43,4 +43,7 @@ export default buildConfig({
     defaultLocale: 'en',
   },
   plugins: [mcpPlugin({})],
+  figma: {
+    environmentId: figmaEnvironmentId,
+  },
 })
